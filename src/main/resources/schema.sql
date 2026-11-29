@@ -49,6 +49,31 @@ CREATE TABLE IF NOT EXISTS audit_log (
     KEY idx_audit_actor (actor_id, create_time)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+CREATE TABLE IF NOT EXISTS inventory_account (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    activity_id BIGINT NOT NULL,
+    total INT NOT NULL,
+    available INT NOT NULL,
+    reserved INT NOT NULL DEFAULT 0,
+    sold INT NOT NULL DEFAULT 0,
+    create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    update_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    UNIQUE KEY uk_inventory_activity (activity_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS inventory_ledger (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    activity_id BIGINT NOT NULL,
+    order_id BIGINT NULL,
+    type VARCHAR(32) NOT NULL,
+    quantity INT NOT NULL,
+    idempotency_key VARCHAR(128) NOT NULL,
+    create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY uk_inventory_idempotency (idempotency_key),
+    KEY idx_inventory_activity (activity_id, create_time),
+    KEY idx_inventory_order (order_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 INSERT IGNORE INTO seckill_activity (id, name, product_id, original_price, seckill_price, initial_stock, available_stock, start_time, end_time)
 VALUES (1, 'iPhone 15 Pro', 1001, 9999.00, 4999.00, 100, 100, DATE_ADD(NOW(), INTERVAL 1 HOUR), DATE_ADD(NOW(), INTERVAL 25 HOUR));
 
@@ -59,3 +84,7 @@ VALUES (2, '小米 14', 1002, 3999.00, 1999.00, 50, 50, NOW(), DATE_ADD(NOW(), I
 -- Activity 3: Sold out activity
 INSERT IGNORE INTO seckill_activity (id, name, product_id, original_price, seckill_price, initial_stock, available_stock, start_time, end_time)
 VALUES (3, 'MacBook Pro (已售罄)', 1003, 12999.00, 6999.00, 30, 0, NOW(), DATE_ADD(NOW(), INTERVAL 1 DAY));
+
+INSERT IGNORE INTO inventory_account (activity_id, total, available, reserved, sold)
+SELECT id, initial_stock, available_stock, 0, GREATEST(initial_stock - available_stock, 0)
+FROM seckill_activity;

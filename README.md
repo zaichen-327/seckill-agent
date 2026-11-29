@@ -42,6 +42,12 @@
 > 写操作统一记录到 `audit_log`：actor、action、target、before/after JSON。
 > 已有库执行 `docs/migrations/20261123_add_audit_log.sql`。
 >
+> ## 库存台账
+>
+> `inventory_account` 保存 total / available / reserved / sold；
+> `inventory_ledger` 记录 RESERVE / CONFIRM / RELEASE / ADJUST，`idempotency_key` 唯一。
+> 已有库执行 `docs/migrations/20261124_add_inventory_ledger.sql`。
+>
 > ## 运维 Agent 工具接口
 >
 > Agent 通过 HTTP 调用以下接口做运维排障（均走 JWT 鉴权）：

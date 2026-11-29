@@ -1,0 +1,9 @@
+package com.question.seckillagent.mapper;
+
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.question.seckillagent.entity.InventoryLedger;
+import org.apache.ibatis.annotations.Mapper;
+
+@Mapper
+public interface InventoryLedgerMapper extends BaseMapper<InventoryLedger> {
+}
