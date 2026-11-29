@@ -7,6 +7,7 @@ import com.question.seckillagent.entity.SeckillOrder;
 import com.question.seckillagent.exception.BusinessException;
 import com.question.seckillagent.mapper.SeckillActivityMapper;
 import com.question.seckillagent.mapper.SeckillOrderMapper;
+import com.question.seckillagent.service.InventoryService;
 import com.question.seckillagent.service.OpsMetricsService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -31,6 +32,7 @@ public class OpsMetricsServiceImpl implements OpsMetricsService {
     private final SeckillOrderMapper seckillOrderMapper;
     private final StringRedisTemplate stringRedisTemplate;
     private final AmqpAdmin amqpAdmin;
+    private final InventoryService inventoryService;
 
     @Override
     public OpsMetricsDTO getMetrics() {
@@ -106,6 +108,7 @@ public class OpsMetricsServiceImpl implements OpsMetricsService {
             log.warn("活动已发布，activityId={}", activityId);
             throw new BusinessException("活动已发布");
         }
+        inventoryService.initializeAccount(activityId);
         stringRedisTemplate.opsForValue().set(stockKey, String.valueOf(activity.getAvailableStock()));
         log.info("发布活动成功，activityId={}，库存={}", activityId, activity.getAvailableStock());
         OpsPublishResultDTO result = new OpsPublishResultDTO();

@@ -47,6 +47,7 @@
 > `inventory_account` 保存 total / available / reserved / sold；
 > `inventory_ledger` 记录 RESERVE / CONFIRM / RELEASE / ADJUST，`idempotency_key` 唯一。
 > 已有库执行 `docs/migrations/20261124_add_inventory_ledger.sql`。
+> 订单创建时 `OrderService` 在同一事务内完成：订单落库、活动库存扣减、库存 RESERVE、审计写入。
 >
 > ## 运维 Agent 工具接口
 >
