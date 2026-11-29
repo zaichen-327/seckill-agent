@@ -65,6 +65,13 @@
 > - 消息带 `messageId`，同一条消息重投不补 Redis；用户重复请求才补库存。
 > - 已有库执行 `docs/migrations/20261129_add_order_message_id.sql`。
 >
+> ## 日终对账
+>
+> - `POST /ops/reconciliation/run`：管理员触发对账。
+> - `GET /ops/reconciliation/diffs`：查询 OPEN 差异。
+> - 对账检查账户不变量、活动库存、Redis 库存、待支付/已确认订单数。
+> - 已执行 `docs/migrations/20261130_add_reconciliation.sql`。
+>
 > ## 运维 Agent 工具接口
 >
 > Agent 通过 HTTP 调用以下接口做运维排障（均走 JWT 鉴权）：

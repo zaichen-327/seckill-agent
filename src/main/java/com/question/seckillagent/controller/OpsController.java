@@ -3,7 +3,10 @@ package com.question.seckillagent.controller;
 import com.question.seckillagent.common.Result;
 import com.question.seckillagent.dto.ops.*;
 import com.question.seckillagent.entity.SeckillActivity;
+import com.question.seckillagent.entity.ReconciliationDiff;
+import com.question.seckillagent.entity.ReconciliationTask;
 import com.question.seckillagent.service.OpsMetricsService;
+import com.question.seckillagent.service.ReconciliationService;
 import com.question.seckillagent.service.SeckillActivityService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -19,6 +22,7 @@ public class OpsController {
 
     private final OpsMetricsService opsMetricsService;
     private final SeckillActivityService seckillActivityService;
+    private final ReconciliationService reconciliationService;
 
     /**
      * 运维指标总览：Agent 巡检的"眼睛"，一次看清活动 / MQ / Redis 状态
@@ -57,5 +61,16 @@ public class OpsController {
         log.info("管理员创建秒杀活动，名字={}，商品ID={}", activity.getName(), activity.getProductId());
         seckillActivityService.create(activity);
         return Result.success();
+    }
+
+    @PostMapping("/reconciliation/run")
+    public Result<ReconciliationTask> runReconciliation() {
+        log.info("管理员触发日终对账");
+        return Result.success(reconciliationService.runReconciliation());
+    }
+
+    @GetMapping("/reconciliation/diffs")
+    public Result<List<ReconciliationDiff>> listOpenDiffs() {
+        return Result.success(reconciliationService.listOpenDiffs());
     }
 }

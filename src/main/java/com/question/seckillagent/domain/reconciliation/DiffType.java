@@ -1,0 +1,13 @@
+package com.question.seckillagent.domain.reconciliation;
+
+public enum DiffType {
+    ACCOUNT_MISSING,
+    ACCOUNT_INVARIANT,
+    TOTAL_MISMATCH,
+    ACTIVITY_STOCK_MISMATCH,
+    REDIS_KEY_MISSING,
+    REDIS_DB_MISMATCH,
+    REDIS_UNAVAILABLE,
+    RESERVED_ORDER_MISMATCH,
+    SOLD_ORDER_MISMATCH
+}
