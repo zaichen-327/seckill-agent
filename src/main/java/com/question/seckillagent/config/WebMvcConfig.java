@@ -23,6 +23,7 @@ public class WebMvcConfig implements WebMvcConfigurer {
                         "/user/login",
                         "/activity/list",
                         "/activity/*",
+                        "/payment/callback",
                         "/doc.html",
                         "/webjars/**",
                         "/v3/api-docs/**",

@@ -49,6 +49,13 @@
 > 已有库执行 `docs/migrations/20261124_add_inventory_ledger.sql`。
 > 订单创建时 `OrderService` 在同一事务内完成：订单落库、活动库存扣减、库存 RESERVE、审计写入。
 >
+> ## Mock 支付
+>
+> - `POST /payment/{orderId}/create`：创建或复用 mock 支付单，必须登录且只能支付自己的订单。
+> - `POST /payment/callback`：模拟第三方回调，`paymentNo` 唯一，重复成功回调只生效一次。
+> - 支付成功：订单 `PENDING_PAYMENT → PAID`，库存写 `CONFIRM`，审计写 `ORDER_PAID / INVENTORY_CONFIRMED`。
+> - 已有库执行 `docs/migrations/20261129_add_payment_record.sql`。
+>
 > ## 运维 Agent 工具接口
 >
 > Agent 通过 HTTP 调用以下接口做运维排障（均走 JWT 鉴权）：
