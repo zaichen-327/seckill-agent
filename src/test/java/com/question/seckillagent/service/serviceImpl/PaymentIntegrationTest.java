@@ -20,6 +20,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.UUID;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 @SpringBootTest
@@ -52,7 +54,7 @@ class PaymentIntegrationTest {
         long userId = System.nanoTime();
         InventoryAccount before = inventoryService.getAccount(1L);
 
-        SeckillOrder order = orderService.createPendingOrder(1L, userId);
+        SeckillOrder order = orderService.createPendingOrder(1L, userId, UUID.randomUUID().toString());
         String paymentNo = paymentService.createPayment(order.getId(), userId);
 
         paymentService.handleCallback(paymentNo, true);

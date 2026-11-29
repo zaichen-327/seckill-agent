@@ -62,6 +62,8 @@
 > - 定时任务扫描 `PENDING_PAYMENT` 且已过期的订单。
 > - 取消走条件更新 `PENDING_PAYMENT → CANCELLED`，库存写 `RELEASE`，审计写 `ORDER_CANCELLED / INVENTORY_RELEASED`。
 > - 已有库执行 `docs/migrations/20261129_add_order_expire_at.sql`。
+> - 消息带 `messageId`，同一条消息重投不补 Redis；用户重复请求才补库存。
+> - 已有库执行 `docs/migrations/20261129_add_order_message_id.sql`。
 >
 > ## 运维 Agent 工具接口
 >

@@ -39,7 +39,7 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     @Transactional
-    public SeckillOrder createPendingOrder(Long activityId, Long userId) {
+    public SeckillOrder createPendingOrder(Long activityId, Long userId, String messageId) {
         if (activityId == null || userId == null) {
             throw new BusinessException("活动和用户不能为空");
         }
@@ -47,6 +47,7 @@ public class OrderServiceImpl implements OrderService {
         SeckillOrder order = new SeckillOrder();
         order.setActivityId(activityId);
         order.setUserId(userId);
+        order.setMessageId(messageId);
         order.setStatus(OrderStatus.PENDING_PAYMENT);
         order.setExpireAt(LocalDateTime.now().plusMinutes(15));
         seckillOrderMapper.insert(order);
@@ -156,5 +157,12 @@ public class OrderServiceImpl implements OrderService {
                 Map.of("orderId", orderId, "quantity", 1, "reason", reason));
         order.setStatus(OrderStatus.CANCELLED);
         return order;
+    }
+
+    @Override
+    public SeckillOrder findOrder(Long activityId, Long userId) {
+        return seckillOrderMapper.selectOne(new com.baomidou.mybatisplus.core.conditions.query.QueryWrapper<SeckillOrder>()
+                .eq("activity_id", activityId)
+                .eq("user_id", userId));
     }
 }

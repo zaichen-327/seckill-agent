@@ -13,4 +13,6 @@ public class SeckillMessage implements Serializable {
     private Long activityId;
 
     private Long userId;
+
+    private String messageId;
 }

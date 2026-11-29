@@ -154,7 +154,8 @@ public class SeckillServiceImpl implements SeckillService {
         }
 
         // 4. 发消息异步落单，热点路径到此结束
-        SeckillMessage message = new SeckillMessage(activityId, userId);
+        String messageId = UUID.randomUUID().toString().replace("-", "");
+        SeckillMessage message = new SeckillMessage(activityId, userId, messageId);
         String correlationId = activityId + ":" + userId;
         try {
             rabbitTemplate.convertAndSend(

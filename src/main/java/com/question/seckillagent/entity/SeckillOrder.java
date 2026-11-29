@@ -20,6 +20,8 @@ public class SeckillOrder {
 
     private Long userId;
 
+    private String messageId;
+
     private OrderStatus status;
 
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")

@@ -46,15 +46,25 @@ public class SeckillOrderConsumer {
         }
         try {
             SeckillOrder order = orderService.createPendingOrder(
-                    seckillMessage.getActivityId(), seckillMessage.getUserId());
+                    seckillMessage.getActivityId(), seckillMessage.getUserId(), seckillMessage.getMessageId());
             channel.basicAck(deliveryTag, false);
             log.info("订单落库成功，orderId={}，activityId={}，userId={}",
                     order.getId(), seckillMessage.getActivityId(), seckillMessage.getUserId());
         } catch (DuplicateKeyException e) {
-            stringRedisTemplate.opsForValue().increment("seckill:stock:" + seckillMessage.getActivityId());
-            channel.basicAck(deliveryTag, false);
-            log.info("重复订单，库存已回补并忽略，activityId={}，userId={}",
+            SeckillOrder existing = orderService.findOrder(
                     seckillMessage.getActivityId(), seckillMessage.getUserId());
+            boolean sameMessage = existing != null
+                    && seckillMessage.getMessageId() != null
+                    && seckillMessage.getMessageId().equals(existing.getMessageId());
+            if (sameMessage) {
+                log.info("消息重投，订单已存在，跳过库存回补，orderId={}，messageId={}",
+                        existing.getId(), seckillMessage.getMessageId());
+            } else {
+                stringRedisTemplate.opsForValue().increment("seckill:stock:" + seckillMessage.getActivityId());
+                log.info("重复抢购请求，库存已回补，activityId={}，userId={}",
+                        seckillMessage.getActivityId(), seckillMessage.getUserId());
+            }
+            channel.basicAck(deliveryTag, false);
         } catch (Exception e) {
             // 其它落库失败：同样拒绝进死信，留在死信里等排查补偿，不无限悬挂
             log.error("订单落库失败，拒绝进死信，activityId={}，userId={}",

@@ -19,6 +19,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -49,7 +50,7 @@ class OrderTimeoutIntegrationTest {
     void expiredOrderIsCancelledAndInventoryReleased() {
         long userId = System.nanoTime();
         InventoryAccount before = inventoryService.getAccount(1L);
-        SeckillOrder order = orderService.createPendingOrder(1L, userId);
+        SeckillOrder order = orderService.createPendingOrder(1L, userId, UUID.randomUUID().toString());
 
         seckillOrderMapper.update(null, new UpdateWrapper<SeckillOrder>()
                 .eq("id", order.getId())
