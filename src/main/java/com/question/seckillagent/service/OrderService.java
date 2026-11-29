@@ -7,4 +7,6 @@ public interface OrderService {
     SeckillOrder createPendingOrder(Long activityId, Long userId);
 
     SeckillOrder markPaid(Long orderId);
+
+    SeckillOrder cancelOrder(Long orderId, String reason);
 }

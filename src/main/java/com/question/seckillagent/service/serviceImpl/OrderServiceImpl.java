@@ -16,6 +16,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.LinkedHashMap;
+import java.time.LocalDateTime;
 import java.util.Map;
 
 @Service
@@ -47,6 +48,7 @@ public class OrderServiceImpl implements OrderService {
         order.setActivityId(activityId);
         order.setUserId(userId);
         order.setStatus(OrderStatus.PENDING_PAYMENT);
+        order.setExpireAt(LocalDateTime.now().plusMinutes(15));
         seckillOrderMapper.insert(order);
 
         int affected = seckillActivityMapper.update(null, new UpdateWrapper<SeckillActivity>()
@@ -109,6 +111,50 @@ public class OrderServiceImpl implements OrderService {
                 "INVENTORY", order.getActivityId(), null,
                 Map.of("orderId", orderId, "quantity", 1));
         order.setStatus(OrderStatus.PAID);
+        return order;
+    }
+
+    @Override
+    @Transactional
+    public SeckillOrder cancelOrder(Long orderId, String reason) {
+        SeckillOrder order = seckillOrderMapper.selectById(orderId);
+        if (order == null) {
+            throw new BusinessException("订单不存在");
+        }
+        if (order.getStatus() == OrderStatus.CANCELLED) {
+            return order;
+        }
+        OrderStateMachine.requireTransition(order.getStatus(), OrderStatus.CANCELLED);
+
+        int updated = seckillOrderMapper.update(null, new UpdateWrapper<SeckillOrder>()
+                .eq("id", orderId)
+                .eq("status", OrderStatus.PENDING_PAYMENT.name())
+                .set("status", OrderStatus.CANCELLED.name()));
+        if (updated == 0) {
+            SeckillOrder latest = seckillOrderMapper.selectById(orderId);
+            if (latest != null && latest.getStatus() == OrderStatus.CANCELLED) {
+                return latest;
+            }
+            throw new BusinessException("订单状态已变化，取消失败");
+        }
+
+        if (!inventoryService.release(order.getActivityId(), orderId)) {
+            throw new BusinessException("库存释放已存在");
+        }
+        seckillActivityMapper.update(null, new UpdateWrapper<SeckillActivity>()
+                .eq("id", order.getActivityId())
+                .setSql("available_stock = available_stock + 1"));
+
+        Map<String, Object> after = new LinkedHashMap<>();
+        after.put("from", OrderStatus.PENDING_PAYMENT.name());
+        after.put("to", OrderStatus.CANCELLED.name());
+        after.put("reason", reason);
+        auditService.record(order.getUserId(), "SYSTEM", AuditAction.ORDER_CANCELLED,
+                "ORDER", orderId, null, after);
+        auditService.record(order.getUserId(), "SYSTEM", AuditAction.INVENTORY_RELEASED,
+                "INVENTORY", order.getActivityId(), null,
+                Map.of("orderId", orderId, "quantity", 1, "reason", reason));
+        order.setStatus(OrderStatus.CANCELLED);
         return order;
     }
 }

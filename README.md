@@ -56,6 +56,13 @@
 > - 支付成功：订单 `PENDING_PAYMENT → PAID`，库存写 `CONFIRM`，审计写 `ORDER_PAID / INVENTORY_CONFIRMED`。
 > - 已有库执行 `docs/migrations/20261129_add_payment_record.sql`。
 >
+> ## 超时取消
+>
+> - 订单创建时写入 `expire_at = now + 15 分钟`。
+> - 定时任务扫描 `PENDING_PAYMENT` 且已过期的订单。
+> - 取消走条件更新 `PENDING_PAYMENT → CANCELLED`，库存写 `RELEASE`，审计写 `ORDER_CANCELLED / INVENTORY_RELEASED`。
+> - 已有库执行 `docs/migrations/20261129_add_order_expire_at.sql`。
+>
 > ## 运维 Agent 工具接口
 >
 > Agent 通过 HTTP 调用以下接口做运维排障（均走 JWT 鉴权）：
