@@ -61,7 +61,7 @@ public class SeckillActivityServiceImpl implements SeckillActivityService {
         // 测试环境都有，因为测试环境需要频繁重启测试新功能，测试活动基本都是发布在同一个id之下，所以要清除redis缓存
         // 生产环境里面一般不会出现这个情况
         stringRedisTemplate.delete("seckill:stock:" + activity.getId());
-        auditService.record(UserContext.getUserId(), "ADMIN", AuditAction.ACTIVITY_CREATED,
+        auditService.record(UserContext.getUserId(), currentRole(), AuditAction.ACTIVITY_CREATED,
                 "ACTIVITY", activity.getId(), null, Map.of("lifecycleStatus", activity.getLifecycleStatus().name()));
     }
 
@@ -76,7 +76,7 @@ public class SeckillActivityServiceImpl implements SeckillActivityService {
         seckillActivityMapper.update(null, new UpdateWrapper<SeckillActivity>()
                 .eq("id", id)
                 .set("lifecycle_status", ActivityLifecycleStatus.PENDING_APPROVAL.name()));
-        auditService.record(actorId, "ADMIN", AuditAction.ACTIVITY_SUBMITTED,
+        auditService.record(actorId, currentRole(), AuditAction.ACTIVITY_SUBMITTED,
                 "ACTIVITY", id, null, Map.of("lifecycleStatus", ActivityLifecycleStatus.PENDING_APPROVAL.name()));
     }
 
@@ -92,7 +92,7 @@ public class SeckillActivityServiceImpl implements SeckillActivityService {
                 .eq("id", id)
                 .set("lifecycle_status", ActivityLifecycleStatus.APPROVED.name())
                 .set("approved_by", actorId));
-        auditService.record(actorId, "ADMIN", AuditAction.ACTIVITY_APPROVED,
+        auditService.record(actorId, currentRole(), AuditAction.ACTIVITY_APPROVED,
                 "ACTIVITY", id, null, Map.of("lifecycleStatus", ActivityLifecycleStatus.APPROVED.name()));
     }
 
@@ -107,7 +107,7 @@ public class SeckillActivityServiceImpl implements SeckillActivityService {
         seckillActivityMapper.update(null, new UpdateWrapper<SeckillActivity>()
                 .eq("id", id)
                 .set("lifecycle_status", ActivityLifecycleStatus.REJECTED.name()));
-        auditService.record(actorId, "ADMIN", AuditAction.ACTIVITY_REJECTED,
+        auditService.record(actorId, currentRole(), AuditAction.ACTIVITY_REJECTED,
                 "ACTIVITY", id, null, Map.of("lifecycleStatus", ActivityLifecycleStatus.REJECTED.name(),
                         "remark", remark == null ? "" : remark));
     }
@@ -128,7 +128,7 @@ public class SeckillActivityServiceImpl implements SeckillActivityService {
                 .eq("id", id)
                 .set("lifecycle_status", ActivityLifecycleStatus.PUBLISHED.name())
                 .set("published_at", LocalDateTime.now()));
-        auditService.record(actorId, "ADMIN", AuditAction.ACTIVITY_PUBLISHED,
+        auditService.record(actorId, currentRole(), AuditAction.ACTIVITY_PUBLISHED,
                 "ACTIVITY", id, null, Map.of("lifecycleStatus", ActivityLifecycleStatus.PUBLISHED.name()));
     }
 
@@ -137,5 +137,9 @@ public class SeckillActivityServiceImpl implements SeckillActivityService {
         return seckillActivityMapper.selectList(new QueryWrapper<SeckillActivity>()
                 .eq("lifecycle_status", ActivityLifecycleStatus.PENDING_APPROVAL.name())
                 .orderByAsc("create_time"));
+    }
+
+    private String currentRole() {
+        return UserContext.getRole() == null ? "SYSTEM" : UserContext.getRole();
     }
 }

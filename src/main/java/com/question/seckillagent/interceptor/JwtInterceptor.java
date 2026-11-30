@@ -1,6 +1,7 @@
 package com.question.seckillagent.interceptor;
 
 import com.question.seckillagent.context.UserContext;
+import com.question.seckillagent.domain.user.UserRole;
 import com.question.seckillagent.exception.BusinessException;
 import com.question.seckillagent.util.JwtUtil;
 import io.jsonwebtoken.ExpiredJwtException;
@@ -30,9 +31,14 @@ public class JwtInterceptor implements HandlerInterceptor {
         try {
             Long userId = jwtUtil.getUserId(token);
             UserContext.setUserId(userId);
-            String role = jwtUtil.parseToken(token).get("role", String.class);
+            String roleValue = jwtUtil.parseToken(token).get("role", String.class);
+            UserRole role = UserRole.parse(roleValue);
+            UserContext.setRole(role == null ? roleValue : role.name());
             String uri = request.getRequestURI();
-            if (uri.startsWith("/ops/") && !"ADMIN".equals(role)){
+            if (uri.startsWith("/ops/") && (role == null || !role.canAdmin())) {
+                throw new BusinessException("权限不足");
+            }
+            if (uri.startsWith("/operator/") && (role == null || !role.canOperate())) {
                 throw new BusinessException("权限不足");
             }
             return true;

@@ -2,6 +2,7 @@ package com.question.seckillagent.service.serviceImpl;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.question.seckillagent.exception.BusinessException;
+import com.question.seckillagent.domain.user.UserRole;
 import com.question.seckillagent.entity.SeckillUser;
 import com.question.seckillagent.mapper.SeckillUserMapper;
 import com.question.seckillagent.service.UserService;
@@ -42,7 +43,7 @@ public class UserServiceImpl implements UserService {
         SeckillUser user = new SeckillUser();
         user.setUsername(username);
         user.setPasswordHash(passwordEncoder.encode(password));
-        user.setRole("USER");
+        user.setRole(UserRole.USER.name());
         seckillUserMapper.insert(user);
         log.info("用户注册成功，username={}", username);
     }

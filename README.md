@@ -78,6 +78,8 @@
 > - `lifecycle_status` 与按时间计算的 `NOT_STARTED / RUNNING / ENDED` 分开。
 > - `POST /ops/activities/{id}/submit`、`/approve`、`/reject`、`/publish`。
 > - 已有库执行 `docs/migrations/20261130_add_activity_lifecycle.sql`。
+> - 运营走 `/operator/activities` 创建/提交；管理员走 `/ops/activities` 审批/拒绝/发布。
+> - 角色：`USER / OPERATOR / ADMIN`。
 >
 > ## 运维 Agent 工具接口
 >
