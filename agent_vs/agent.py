@@ -14,7 +14,7 @@ import os
 
 from openai import OpenAI
 
-from tools import login, get_metrics, get_activities, get_orders, publish_activity
+from tools import login, get_metrics, get_business_metrics, get_activities, get_orders, publish_activity
 
 DEEPSEEK_API_KEY = os.environ.get("DEEPSEEK_API_KEY")
 if not DEEPSEEK_API_KEY:
@@ -33,6 +33,9 @@ redisStock 为 null 的判断顺序：先看 redis.up（false→Redis 连通性�
 订单是 0→活动未预热（没发布过）。不许凭名字和 availableStock=0 就断定“确实卖完了”；
 库存 key 没设 TTL，不会过期。
 在查卖出去的订单数时，要调用工具找dbOrderCount的值，而不是自己去数订单数。
+业务指标要用 get_business_metrics 查：GMV = 秒杀价 × 已支付/已完成订单数；
+支付率 = 已支付/已完成 / 创建订单数；售罄率 = sold / total；
+取消率 = 已取消 / 创建订单数；退款率 = 已退款 /（已支付/已完成 + 已退款）。
 """
 
 TOOLS = [
@@ -41,6 +44,14 @@ TOOLS = [
         "function": {
             "name": "get_metrics",
             "description": "查询秒杀系统的运维指标：每个活动的库存、订单数、状态，以及消息队列深度和 Redis 状态。",
+            "parameters": {"type": "object", "properties": {}},
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "get_business_metrics",
+            "description": "查询整体和按活动的业务指标：GMV、支付率、售罄率、取消率、退款率、库存、待处理对账差异数。",
             "parameters": {"type": "object", "properties": {}},
         },
     },
@@ -87,6 +98,8 @@ def run_agent(question, token, messages):
     def call_tool(name, args):
         if name == "get_metrics":
             return get_metrics(token)
+        if name == "get_business_metrics":
+            return get_business_metrics(token)
         if name == "get_activities":
             return get_activities(token)
         if name == "get_orders":

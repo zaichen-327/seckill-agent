@@ -86,6 +86,7 @@
 > `GET /ops/business-metrics` 返回整体与按活动的：
 > GMV、支付率、售罄率、取消率、退款率、库存、待处理对账差异数。
 > GMV = 秒杀价 ×（PAID + COMPLETED）订单数；支付率 = PAID+COMPLETED / 创建订单数。
+> 管理端活动页展示 GMV、支付率、售罄率、取消率、退款率和 OPEN 对账差异；Ops Agent 新增 `get_business_metrics` 工具。
 >
 > ## 运维 Agent 工具接口
 >

@@ -11,6 +11,11 @@ export function getMetrics() {
   return request.get('/ops/metrics')
 }
 
+// 业务指标（GET /ops/business-metrics）
+export function getBusinessMetrics() {
+  return request.get('/ops/business-metrics')
+}
+
 // 管理员新建活动（POST /ops/activities，只写 MySQL，不写 Redis）
 export function createActivity(data) {
   return request.post('/ops/activities', data)

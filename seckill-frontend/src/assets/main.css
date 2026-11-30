@@ -296,10 +296,31 @@ label { display: block; font-size: 14px; color: var(--text-light); margin: 12px 
 .btn-small { padding: 6px 12px; font-size: 13px; }
 .admin-form .tip { margin-top: 12px; }
 
+/* ============ 业务指标 ============ */
+.business-metrics {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.metric-card {
+  background: #fff;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 14px 16px;
+}
+.metric-label { font-size: 13px; color: var(--text-light); }
+.metric-value { font-size: 22px; font-weight: 800; margin: 4px 0; }
+.metric-sub { font-size: 12px; color: var(--text-light); }
+.metric-cell { display: flex; flex-direction: column; gap: 2px; font-weight: 600; }
+.metric-cell small { color: var(--text-light); font-weight: 400; }
+.muted { color: #9ca3af; }
+
 /* ============ 小屏幕适配 ============ */
 @media (max-width: 768px) {
   .sidebar { display: none; }
   .stats { grid-template-columns: repeat(2, 1fr); }
   .search-box { max-width: none; }
   .form-grid { grid-template-columns: 1fr; }
+  .business-metrics { grid-template-columns: repeat(2, 1fr); }
 }

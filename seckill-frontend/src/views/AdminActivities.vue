@@ -3,6 +3,39 @@
     <h2>活动管理</h2>
     <p class="subtitle">仅管理员可见：新建活动、发布预热。新建只写数据库，发布后才写 Redis 库存。</p>
 
+    <div v-if="businessMetrics" class="business-metrics">
+      <div class="metric-card">
+        <div class="metric-label">GMV</div>
+        <div class="metric-value">¥{{ money(businessMetrics.overall.gmv) }}</div>
+        <div class="metric-sub">已支付/已完成订单金额</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">支付率</div>
+        <div class="metric-value">{{ pct(businessMetrics.overall.paymentRate) }}</div>
+        <div class="metric-sub">{{ businessMetrics.overall.paidOrders }} / {{ businessMetrics.overall.createdOrders }}</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">售罄率</div>
+        <div class="metric-value">{{ pct(businessMetrics.overall.sellThroughRate) }}</div>
+        <div class="metric-sub">sold / total</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">取消率</div>
+        <div class="metric-value">{{ pct(businessMetrics.overall.cancelRate) }}</div>
+        <div class="metric-sub">已取消 / 创建订单</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">退款率</div>
+        <div class="metric-value">{{ pct(businessMetrics.overall.refundRate) }}</div>
+        <div class="metric-sub">已退款 / 已支付</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">待处理差异</div>
+        <div class="metric-value">{{ businessMetrics.overall.openDiffCount }}</div>
+        <div class="metric-sub">OPEN 对账差异</div>
+      </div>
+    </div>
+
     <!-- 新建活动表单 -->
     <div class="card admin-form">
       <h3>新建活动</h3>
@@ -55,6 +88,7 @@
             <th>活动名称</th>
             <th>秒杀价</th>
             <th>库存</th>
+            <th>业务</th>
             <th>状态</th>
             <th>时间</th>
             <th>操作</th>
@@ -66,6 +100,13 @@
             <td>{{ a.name }}</td>
             <td><span class="price">¥{{ a.seckillPrice }}</span> <span class="origin-price">¥{{ a.originalPrice }}</span></td>
             <td>{{ a.availableStock }} / {{ a.initialStock }}</td>
+            <td>
+              <div v-if="activityMetricsMap.get(a.id)" class="metric-cell">
+                <span>¥{{ money(activityMetricsMap.get(a.id).gmv) }}</span>
+                <small>支付 {{ pct(activityMetricsMap.get(a.id).paymentRate) }}</small>
+              </div>
+              <span v-else class="muted">—</span>
+            </td>
             <td><span class="badge" :class="statusCls(a.status)">{{ statusText(a.status) }}</span></td>
             <td class="time-cell">{{ a.startTime }}<br />~ {{ a.endTime }}</td>
             <td>
@@ -81,8 +122,8 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
-import { getAdminActivities, getMetrics, createActivity, publishActivity } from '../api/admin'
+import { computed, ref, onMounted } from 'vue'
+import { getAdminActivities, getMetrics, getBusinessMetrics, createActivity, publishActivity } from '../api/admin'
 
 const activities = ref([])
 const loading = ref(true)
@@ -90,6 +131,18 @@ const creating = ref(false)
 const publishingId = ref(null)
 // 活动 id → redisStock（null = 没发布过，数字 = 已发布过，含 0）
 const publishedMap = ref(new Map())
+const businessMetrics = ref(null)
+
+const activityMetricsMap = computed(() => {
+  const map = new Map()
+  const list = businessMetrics.value && businessMetrics.value.activities
+  if (list) {
+    for (const item of list) {
+      map.set(item.activityId, item)
+    }
+  }
+  return map
+})
 
 const form = ref({
   name: '',
@@ -134,11 +187,13 @@ async function loadList() {
   loading.value = true
   try {
     // 活动列表和运维指标一起拉；指标挂了也不影响列表显示
-    const [list, metrics] = await Promise.all([
+    const [list, metrics, biz] = await Promise.all([
       getAdminActivities(),
-      getMetrics().catch(() => null)
+      getMetrics().catch(() => null),
+      getBusinessMetrics().catch(() => null)
     ])
     activities.value = list
+    businessMetrics.value = biz
     const map = new Map()
     if (metrics && metrics.activities) {
       for (const m of metrics.activities) {
@@ -151,6 +206,14 @@ async function loadList() {
   } finally {
     loading.value = false
   }
+}
+
+function pct(value) {
+  return (Number(value || 0) * 100).toFixed(1) + '%'
+}
+
+function money(value) {
+  return Number(value || 0).toFixed(2)
 }
 
 async function onCreate() {
