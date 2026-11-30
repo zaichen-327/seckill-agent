@@ -61,6 +61,8 @@ public class OpsMetricsServiceImpl implements OpsMetricsService {
             dto.setAvailableStock(activity.getAvailableStock());
             dto.setStartTime(activity.getStartTime());
             dto.setEndTime(activity.getEndTime());
+            dto.setLifecycleStatus(activity.getLifecycleStatus() == null
+                    ? null : activity.getLifecycleStatus().name());
             dto.setStatus(getActivityStatus(activity, now));
             result.add(dto);
         }

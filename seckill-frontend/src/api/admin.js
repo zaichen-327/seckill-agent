@@ -25,3 +25,11 @@ export function createActivity(data) {
 export function publishActivity(id) {
   return request.post('/ops/activities/' + id + '/publish', { confirm: true })
 }
+
+export function approveActivity(id) {
+  return request.post('/ops/activities/' + id + '/approve')
+}
+
+export function rejectActivity(id, remark) {
+  return request.post('/ops/activities/' + id + '/reject', null, { params: { remark } })
+}

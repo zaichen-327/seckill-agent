@@ -5,6 +5,7 @@ import ActivityList from '../views/ActivityList.vue'
 import ActivityDetail from '../views/ActivityDetail.vue'
 import OpsChat from '../views/OpsChat.vue'
 import AdminActivities from '../views/AdminActivities.vue'
+import OperatorActivities from '../views/OperatorActivities.vue'
 
 const routes = [
   { path: '/', name: 'ActivityList', component: ActivityList },
@@ -12,7 +13,8 @@ const routes = [
   { path: '/register', name: 'Register', component: Register },
   { path: '/activity/:id', name: 'ActivityDetail', component: ActivityDetail },
   { path: '/ops', name: 'OpsChat', component: OpsChat, meta: { requireAdmin: true } },
-  { path: '/admin/activities', name: 'AdminActivities', component: AdminActivities, meta: { requireAdmin: true } }
+  { path: '/admin/activities', name: 'AdminActivities', component: AdminActivities, meta: { requireAdmin: true } },
+  { path: '/operator/activities', name: 'OperatorActivities', component: OperatorActivities, meta: { requireOperator: true } }
 ]
 
 const router = createRouter({
@@ -26,6 +28,14 @@ router.beforeEach((to, from, next) => {
     const role = localStorage.getItem('role')
     if (role !== 'ADMIN') {
       alert('需要管理员权限')
+      next('/login')
+      return
+    }
+  }
+  if (to.meta.requireOperator) {
+    const role = localStorage.getItem('role')
+    if (role !== 'OPERATOR' && role !== 'ADMIN') {
+      alert('需要运营或管理员权限')
       next('/login')
       return
     }

@@ -17,6 +17,7 @@
       <aside v-if="showLayout" class="sidebar">
         <nav>
           <router-link to="/">📋 活动列表</router-link>
+          <router-link v-if="isOperator" to="/operator/activities">📝 运营活动</router-link>
           <router-link v-if="isAdmin" to="/admin/activities">🛠️ 活动管理</router-link>
           <router-link v-if="isAdmin" to="/ops">🤖 运维 Agent</router-link>
         </nav>
@@ -41,6 +42,7 @@ const router = useRouter()
 const route = useRoute()
 // 只有管理员才显示"运维 Agent"入口
 const isAdmin = computed(() => auth.role === 'ADMIN')
+const isOperator = computed(() => auth.role === 'OPERATOR' || auth.role === 'ADMIN')
 // 登录/注册页不显示侧边栏和搜索框
 const showLayout = computed(() => !['/login', '/register'].includes(route.path))
 const today = computed(() => new Date().toLocaleDateString('zh-CN'))

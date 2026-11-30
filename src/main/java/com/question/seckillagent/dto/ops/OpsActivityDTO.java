@@ -19,5 +19,6 @@ public class OpsActivityDTO {
     private LocalDateTime startTime;
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime endTime;
+    private String lifecycleStatus;
     private String status;
 }

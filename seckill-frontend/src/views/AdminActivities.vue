@@ -89,7 +89,8 @@
             <th>秒杀价</th>
             <th>库存</th>
             <th>业务</th>
-            <th>状态</th>
+            <th>生命周期</th>
+            <th>运行状态</th>
             <th>时间</th>
             <th>操作</th>
           </tr>
@@ -107,12 +108,19 @@
               </div>
               <span v-else class="muted">—</span>
             </td>
+            <td><span class="badge" :class="lifecycleCls(a.lifecycleStatus)">{{ lifecycleText(a.lifecycleStatus) }}</span></td>
             <td><span class="badge" :class="statusCls(a.status)">{{ statusText(a.status) }}</span></td>
             <td class="time-cell">{{ a.startTime }}<br />~ {{ a.endTime }}</td>
             <td>
-              <button class="btn-small" :disabled="a.status === 'ENDED' || isPublished(a) || publishingId === a.id" @click="onPublish(a)">
-                {{ isPublished(a) ? '已预热' : (publishingId === a.id ? '发布中...' : '发布预热') }}
+              <template v-if="a.lifecycleStatus === 'PENDING_APPROVAL'">
+                <button class="btn-small" :disabled="processingId === a.id" @click="onApprove(a)">通过</button>
+                <button class="btn-small secondary" :disabled="processingId === a.id" @click="onReject(a)">拒绝</button>
+              </template>
+              <button v-else-if="a.lifecycleStatus === 'APPROVED'" class="btn-small" :disabled="processingId === a.id" @click="onPublish(a)">
+                {{ processingId === a.id ? '发布中...' : '发布预热' }}
               </button>
+              <span v-else-if="a.lifecycleStatus === 'PUBLISHED'" class="muted">已发布</span>
+              <span v-else class="muted">待运营提交</span>
             </td>
           </tr>
         </tbody>
@@ -123,14 +131,12 @@
 
 <script setup>
 import { computed, ref, onMounted } from 'vue'
-import { getAdminActivities, getMetrics, getBusinessMetrics, createActivity, publishActivity } from '../api/admin'
+import { getAdminActivities, getBusinessMetrics, createActivity, publishActivity, approveActivity, rejectActivity } from '../api/admin'
 
 const activities = ref([])
 const loading = ref(true)
 const creating = ref(false)
-const publishingId = ref(null)
-// 活动 id → redisStock（null = 没发布过，数字 = 已发布过，含 0）
-const publishedMap = ref(new Map())
+const processingId = ref(null)
 const businessMetrics = ref(null)
 
 const activityMetricsMap = computed(() => {
@@ -170,11 +176,23 @@ function statusCls(status) {
   return 'gray'
 }
 
-// 是否已发布预热：redisStock 不是 null 就是发布过
-// 注意不能写 !redisStock，因为卖光后 redisStock 是 0，也是已发布
-function isPublished(a) {
-  const stock = publishedMap.value.get(a.id)
-  return stock !== null && stock !== undefined
+function lifecycleText(status) {
+  const map = {
+    DRAFT: '草稿',
+    PENDING_APPROVAL: '待审批',
+    APPROVED: '已通过',
+    REJECTED: '已拒绝',
+    PUBLISHED: '已发布',
+    CANCELLED: '已取消'
+  }
+  return map[status] || status || '未知'
+}
+
+function lifecycleCls(status) {
+  if (status === 'PENDING_APPROVAL') return 'amber'
+  if (status === 'APPROVED' || status === 'PUBLISHED') return 'green'
+  if (status === 'REJECTED') return 'red'
+  return 'gray'
 }
 
 // datetime-local 的值是 "2026-11-18T15:30"，后端要 "2026-11-18 15:30:00"
@@ -187,20 +205,12 @@ async function loadList() {
   loading.value = true
   try {
     // 活动列表和运维指标一起拉；指标挂了也不影响列表显示
-    const [list, metrics, biz] = await Promise.all([
+    const [list, biz] = await Promise.all([
       getAdminActivities(),
-      getMetrics().catch(() => null),
       getBusinessMetrics().catch(() => null)
     ])
     activities.value = list
     businessMetrics.value = biz
-    const map = new Map()
-    if (metrics && metrics.activities) {
-      for (const m of metrics.activities) {
-        map.set(m.activityId, m.redisStock)
-      }
-    }
-    publishedMap.value = map
   } catch (e) {
     // 失败提示已由请求拦截器弹出
   } finally {
@@ -253,7 +263,7 @@ async function onPublish(a) {
   if (!confirm('确定要发布预热活动「' + a.name + '」吗？发布后库存 ' + a.availableStock + ' 件将写入 Redis，开始秒杀。')) {
     return
   }
-  publishingId.value = a.id
+  processingId.value = a.id
   try {
     const result = await publishActivity(a.id)
     alert('发布成功，库存 ' + (result && result.stock) + ' 件已写入 Redis')
@@ -261,7 +271,36 @@ async function onPublish(a) {
   } catch (e) {
     // 已发布 / 未确认等失败提示已由请求拦截器弹出
   } finally {
-    publishingId.value = null
+    processingId.value = null
+  }
+}
+
+async function onApprove(a) {
+  if (!confirm('确定通过活动「' + a.name + '」的审批吗？')) return
+  processingId.value = a.id
+  try {
+    await approveActivity(a.id)
+    alert('审批已通过，可以发布预热了')
+    await loadList()
+  } catch (e) {
+    // 错误提示由请求拦截器处理
+  } finally {
+    processingId.value = null
+  }
+}
+
+async function onReject(a) {
+  const remark = prompt('请输入拒绝原因（可留空）：', '')
+  if (remark === null) return
+  processingId.value = a.id
+  try {
+    await rejectActivity(a.id, remark)
+    alert('已拒绝该活动')
+    await loadList()
+  } catch (e) {
+    // 错误提示由请求拦截器处理
+  } finally {
+    processingId.value = null
   }
 }
 

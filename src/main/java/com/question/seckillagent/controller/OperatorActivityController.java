@@ -16,6 +16,11 @@ public class OperatorActivityController {
 
     private final SeckillActivityService seckillActivityService;
 
+    @GetMapping
+    public Result<java.util.List<SeckillActivity>> list() {
+        return Result.success(seckillActivityService.list());
+    }
+
     @PostMapping
     public Result<Void> create(@RequestBody SeckillActivity activity) {
         log.info("运营创建活动，name={}", activity.getName());

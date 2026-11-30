@@ -4,6 +4,7 @@
     <div class="tabs">
       <button :class="{ active: mode === 'user' }" @click="mode = 'user'">用户登录</button>
       <button :class="{ active: mode === 'admin' }" @click="mode = 'admin'">管理员登录</button>
+      <button :class="{ active: mode === 'operator' }" @click="mode = 'operator'">运营登录</button>
     </div>
     <form @submit.prevent="handleLogin">
       <label>用户名</label>
@@ -43,9 +44,15 @@ async function handleLogin() {
       errorMsg.value = '该账号不是管理员，请用管理员账号登录'
       return
     }
+    if (mode.value === 'operator' && data.role !== 'OPERATOR' && data.role !== 'ADMIN') {
+      errorMsg.value = '该账号不是运营，请用运营账号登录'
+      return
+    }
     setLogin(data)
     if (data.role === 'ADMIN' && mode.value === 'admin') {
       router.push('/ops')
+    } else if (data.role === 'OPERATOR' || (data.role === 'ADMIN' && mode.value === 'operator')) {
+      router.push('/operator/activities')
     } else {
       router.push('/')
     }
