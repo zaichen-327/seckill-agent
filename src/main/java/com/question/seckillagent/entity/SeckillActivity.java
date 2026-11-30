@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.question.seckillagent.domain.activity.ActivityLifecycleStatus;
 import lombok.Data;
 
 import java.math.BigDecimal;
@@ -25,6 +26,13 @@ public class SeckillActivity {
 
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime endTime;
+
+    private ActivityLifecycleStatus lifecycleStatus;
+
+    private Long approvedBy;
+
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private LocalDateTime publishedAt;
 
     private BigDecimal originalPrice;
 

@@ -7,8 +7,8 @@ import com.question.seckillagent.entity.SeckillOrder;
 import com.question.seckillagent.exception.BusinessException;
 import com.question.seckillagent.mapper.SeckillActivityMapper;
 import com.question.seckillagent.mapper.SeckillOrderMapper;
-import com.question.seckillagent.service.InventoryService;
 import com.question.seckillagent.service.OpsMetricsService;
+import com.question.seckillagent.service.SeckillActivityService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.core.AmqpAdmin;
@@ -32,7 +32,7 @@ public class OpsMetricsServiceImpl implements OpsMetricsService {
     private final SeckillOrderMapper seckillOrderMapper;
     private final StringRedisTemplate stringRedisTemplate;
     private final AmqpAdmin amqpAdmin;
-    private final InventoryService inventoryService;
+    private final SeckillActivityService seckillActivityService;
 
     @Override
     public OpsMetricsDTO getMetrics() {
@@ -103,13 +103,7 @@ public class OpsMetricsServiceImpl implements OpsMetricsService {
         if (activity == null) {
             throw new BusinessException("活动不存在");
         }
-        String stockKey = "seckill:stock:" + activityId;
-        if (stringRedisTemplate.hasKey(stockKey)) {
-            log.warn("活动已发布，activityId={}", activityId);
-            throw new BusinessException("活动已发布");
-        }
-        inventoryService.initializeAccount(activityId);
-        stringRedisTemplate.opsForValue().set(stockKey, String.valueOf(activity.getAvailableStock()));
+        seckillActivityService.publish(activityId, com.question.seckillagent.context.UserContext.getUserId());
         log.info("发布活动成功，activityId={}，库存={}", activityId, activity.getAvailableStock());
         OpsPublishResultDTO result = new OpsPublishResultDTO();
         result.setActivityId(activityId);

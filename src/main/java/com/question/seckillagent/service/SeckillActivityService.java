@@ -11,5 +11,13 @@ public interface SeckillActivityService {
 
     void create(SeckillActivity activity);
 
-    void publish(Long id);
+    void submitForApproval(Long id, Long actorId);
+
+    void approve(Long id, Long actorId);
+
+    void reject(Long id, Long actorId, String remark);
+
+    void publish(Long id, Long actorId);
+
+    List<SeckillActivity> listPendingApproval();
 }

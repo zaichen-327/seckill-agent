@@ -9,6 +9,9 @@ CREATE TABLE IF NOT EXISTS seckill_activity (
     seckill_price DECIMAL(19,2) NOT NULL,
     initial_stock INT NOT NULL,
     available_stock INT NOT NULL,
+    lifecycle_status VARCHAR(32) NOT NULL DEFAULT 'DRAFT',
+    approved_by BIGINT NULL,
+    published_at DATETIME NULL,
     start_time DATETIME NOT NULL,
     end_time DATETIME NOT NULL,
     create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
@@ -115,16 +118,16 @@ CREATE TABLE IF NOT EXISTS reconciliation_diff (
     KEY idx_recon_diff_activity (activity_id, status)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-INSERT IGNORE INTO seckill_activity (id, name, product_id, original_price, seckill_price, initial_stock, available_stock, start_time, end_time)
-VALUES (1, 'iPhone 15 Pro', 1001, 9999.00, 4999.00, 100, 100, DATE_ADD(NOW(), INTERVAL 1 HOUR), DATE_ADD(NOW(), INTERVAL 25 HOUR));
+INSERT IGNORE INTO seckill_activity (id, name, product_id, original_price, seckill_price, initial_stock, available_stock, lifecycle_status, published_at, start_time, end_time)
+VALUES (1, 'iPhone 15 Pro', 1001, 9999.00, 4999.00, 100, 100, 'PUBLISHED', NOW(), DATE_ADD(NOW(), INTERVAL 1 HOUR), DATE_ADD(NOW(), INTERVAL 25 HOUR));
 
 -- Activity 2: Started activity (starts from current time)
-INSERT IGNORE INTO seckill_activity (id, name, product_id, original_price, seckill_price, initial_stock, available_stock, start_time, end_time)
-VALUES (2, '小米 14', 1002, 3999.00, 1999.00, 50, 50, NOW(), DATE_ADD(NOW(), INTERVAL 1 DAY));
+INSERT IGNORE INTO seckill_activity (id, name, product_id, original_price, seckill_price, initial_stock, available_stock, lifecycle_status, published_at, start_time, end_time)
+VALUES (2, '小米 14', 1002, 3999.00, 1999.00, 50, 50, 'PUBLISHED', NOW(), NOW(), DATE_ADD(NOW(), INTERVAL 1 DAY));
 
 -- Activity 3: Sold out activity
-INSERT IGNORE INTO seckill_activity (id, name, product_id, original_price, seckill_price, initial_stock, available_stock, start_time, end_time)
-VALUES (3, 'MacBook Pro (已售罄)', 1003, 12999.00, 6999.00, 30, 0, NOW(), DATE_ADD(NOW(), INTERVAL 1 DAY));
+INSERT IGNORE INTO seckill_activity (id, name, product_id, original_price, seckill_price, initial_stock, available_stock, lifecycle_status, published_at, start_time, end_time)
+VALUES (3, 'MacBook Pro (已售罄)', 1003, 12999.00, 6999.00, 30, 0, 'PUBLISHED', NOW(), NOW(), DATE_ADD(NOW(), INTERVAL 1 DAY));
 
 INSERT IGNORE INTO inventory_account (activity_id, total, available, reserved, sold)
 SELECT id, initial_stock, available_stock, 0, GREATEST(initial_stock - available_stock, 0)

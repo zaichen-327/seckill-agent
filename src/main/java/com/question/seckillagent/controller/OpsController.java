@@ -63,6 +63,30 @@ public class OpsController {
         return Result.success();
     }
 
+    @PostMapping("/activities/{id}/submit")
+    public Result<Void> submitActivity(@PathVariable Long id) {
+        seckillActivityService.submitForApproval(id, com.question.seckillagent.context.UserContext.getUserId());
+        return Result.success();
+    }
+
+    @PostMapping("/activities/{id}/approve")
+    public Result<Void> approveActivity(@PathVariable Long id) {
+        seckillActivityService.approve(id, com.question.seckillagent.context.UserContext.getUserId());
+        return Result.success();
+    }
+
+    @PostMapping("/activities/{id}/reject")
+    public Result<Void> rejectActivity(@PathVariable Long id,
+                                       @RequestParam(required = false) String remark) {
+        seckillActivityService.reject(id, com.question.seckillagent.context.UserContext.getUserId(), remark);
+        return Result.success();
+    }
+
+    @GetMapping("/activities/pending")
+    public Result<List<SeckillActivity>> pendingActivities() {
+        return Result.success(seckillActivityService.listPendingApproval());
+    }
+
     @PostMapping("/reconciliation/run")
     public Result<ReconciliationTask> runReconciliation() {
         log.info("管理员触发日终对账");

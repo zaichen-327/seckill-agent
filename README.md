@@ -72,6 +72,13 @@
 > - 对账检查账户不变量、活动库存、Redis 库存、待支付/已确认订单数。
 > - 已执行 `docs/migrations/20261130_add_reconciliation.sql`。
 >
+> ## 活动生命周期
+>
+> - `DRAFT → PENDING_APPROVAL → APPROVED → PUBLISHED`，审批拒绝进入 `REJECTED`。
+> - `lifecycle_status` 与按时间计算的 `NOT_STARTED / RUNNING / ENDED` 分开。
+> - `POST /ops/activities/{id}/submit`、`/approve`、`/reject`、`/publish`。
+> - 已有库执行 `docs/migrations/20261130_add_activity_lifecycle.sql`。
+>
 > ## 运维 Agent 工具接口
 >
 > Agent 通过 HTTP 调用以下接口做运维排障（均走 JWT 鉴权）：
