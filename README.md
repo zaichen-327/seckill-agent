@@ -81,6 +81,12 @@
 > - 运营走 `/operator/activities` 创建/提交；管理员走 `/ops/activities` 审批/拒绝/发布。
 > - 角色：`USER / OPERATOR / ADMIN`。
 >
+> ## 业务指标
+>
+> `GET /ops/business-metrics` 返回整体与按活动的：
+> GMV、支付率、售罄率、取消率、退款率、库存、待处理对账差异数。
+> GMV = 秒杀价 ×（PAID + COMPLETED）订单数；支付率 = PAID+COMPLETED / 创建订单数。
+>
 > ## 运维 Agent 工具接口
 >
 > Agent 通过 HTTP 调用以下接口做运维排障（均走 JWT 鉴权）：

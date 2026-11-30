@@ -2,12 +2,14 @@ package com.question.seckillagent.controller;
 
 import com.question.seckillagent.common.Result;
 import com.question.seckillagent.dto.ops.*;
+import com.question.seckillagent.dto.ops.BusinessMetricsDTO;
 import com.question.seckillagent.entity.SeckillActivity;
 import com.question.seckillagent.entity.ReconciliationDiff;
 import com.question.seckillagent.entity.ReconciliationTask;
 import com.question.seckillagent.service.OpsMetricsService;
 import com.question.seckillagent.service.ReconciliationService;
 import com.question.seckillagent.service.SeckillActivityService;
+import com.question.seckillagent.service.BusinessMetricsService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
@@ -23,6 +25,7 @@ public class OpsController {
     private final OpsMetricsService opsMetricsService;
     private final SeckillActivityService seckillActivityService;
     private final ReconciliationService reconciliationService;
+    private final BusinessMetricsService businessMetricsService;
 
     /**
      * 运维指标总览：Agent 巡检的"眼睛"，一次看清活动 / MQ / Redis 状态
@@ -96,5 +99,10 @@ public class OpsController {
     @GetMapping("/reconciliation/diffs")
     public Result<List<ReconciliationDiff>> listOpenDiffs() {
         return Result.success(reconciliationService.listOpenDiffs());
+    }
+
+    @GetMapping("/business-metrics")
+    public Result<BusinessMetricsDTO> businessMetrics() {
+        return Result.success(businessMetricsService.getBusinessMetrics());
     }
 }
